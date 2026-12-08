@@ -8,5 +8,6 @@ TEMPLATE = app
 SOURCES += main.cpp
 
 HEADERS += \
+    mainWindow.h \
     node.h \
     sorting.h

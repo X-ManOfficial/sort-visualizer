@@ -58,10 +58,10 @@ struct State {
     int   speedMs; };
 
 // Состояние — глобальное: к нему обращаются и алгоритмы, и интерфейс
-State g;
+inline State g;
 
 // Восстановление исходных данных из копии, сделанной при последней генерации
-void restoreSavedData() {
+inline void restoreSavedData() {
     if (!g.savedHead)
         return;
     clearList(&g.head);
@@ -75,7 +75,7 @@ void restoreSavedData() {
 
 // Генерация массива заданного типа: 0 — случайный, 1 — обратный порядок,
 // 2 — почти отсортированный, 3 — мало уникальных значений
-int* createArray(int size, int minVal, int maxVal, int type) {
+inline int* createArray(int size, int minVal, int maxVal, int type) {
     if (minVal > maxVal)                      // перепутаны границы — меняем местами,
         std::swap(minVal, maxVal);            // вместо падения считаем корректно
     int* mas = new int[size];
@@ -104,7 +104,7 @@ int* createArray(int size, int minVal, int maxVal, int type) {
     return mas; }
 
 // Генерация нового набора данных и сохранение снимка для кнопки «Сброс»
-void generateNewData() {
+inline void generateNewData() {
     const int SIZE = 16;                           // размер набора данных
     int* arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
     buildListFromArray(&g.head, arr, SIZE);        // именно &g.head, не g.head
@@ -126,7 +126,7 @@ void generateNewData() {
 // ============================================================================
 
 // Полный сброс состояния алгоритма: индексы, фазы, счётчики, флаги
-void resetAlgorithmState() {
+inline void resetAlgorithmState() {
     g.pass         = 0;
     g.iNode        = g.head;
     g.jNode        = nullptr;
@@ -156,14 +156,14 @@ void resetAlgorithmState() {
 // ============================================================================
 
 // Запуск мигания для пары сравниваемых узлов
-void startBlink(Node* a, Node* b) {
+inline void startBlink(Node* a, Node* b) {
     g.comparing1 = a;
     g.comparing2 = b;
     g.blinkLeft  = 5;        // количество переключений
     g.phase      = PhaseBlink; }
 
 // ---------- Bubble Sort ----------
-bool stepBubble() {
+inline bool stepBubble() {
     if (!g.head || g.size < 2)
         return true;
 
@@ -210,7 +210,7 @@ bool stepBubble() {
     return false; }
 
 // ---------- Insertion Sort ----------
-bool stepInsertion() {
+inline bool stepInsertion() {
     if (!g.head || g.size < 2)
         return true;
 

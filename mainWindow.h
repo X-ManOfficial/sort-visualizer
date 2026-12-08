@@ -19,7 +19,7 @@
 //                              РИСОВАНИЕ СТОЛБИКОВ
 // ============================================================================
 
-void drawBars(QPainter &p, int w, int h) {
+inline void drawBars(QPainter &p, int w, int h) {
     p.fillRect(0, 0, w, h, QColor(24, 24, 30));
     if (!g.head || g.size == 0)
         return;

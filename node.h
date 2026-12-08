@@ -5,7 +5,7 @@ struct Node {
     int   value;
     Node* next; };
 
-Node* createNode(int value) {
+inline Node* createNode(int value) {
     Node* n = new Node;
     n->value = value;
     n->next  = nullptr;
@@ -15,7 +15,7 @@ Node* createNode(int value) {
 // у вызывающего, а не свою локальную копию. Если бы параметром был Node* head,
 // внутри мы освободили бы узлы, но снаружи head остался бы висячим указателем.
 // Node** даёт доступ к самой переменной вызывающего: *head = nullptr
-void clearList(Node** head) {
+inline void clearList(Node** head) {
     Node* p = *head;
     while (p) {
         Node* next = p->next;
@@ -24,7 +24,7 @@ void clearList(Node** head) {
     *head = nullptr; }
 
 // Создание списка из массива: узлы добавляются в конец, поэтому держим указатель на хвост и не пробегаем список заново
-void buildListFromArray(Node** head, int *mas, int size) {
+inline void buildListFromArray(Node** head, int *mas, int size) {
     clearList(head);               // старое содержимое освобождаем
     if (size <= 0)
         return;
@@ -38,7 +38,7 @@ void buildListFromArray(Node** head, int *mas, int size) {
         tail = n; } }
 
 // Полная копия списка: независимые узлы с теми же значениями
-Node* copyList(Node* src) {
+inline Node* copyList(Node* src) {
     Node* dst  = nullptr;
     Node* tail = nullptr;
     for (Node* p = src; p; p = p->next) {
@@ -50,7 +50,7 @@ Node* copyList(Node* src) {
         tail = n; }
     return dst; }
 
-int findMax(Node* head) {
+inline int findMax(Node* head) {
     if (!head)
         return 1;
     int m = head->value;
