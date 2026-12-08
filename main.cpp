@@ -72,6 +72,11 @@ struct State {
 
     bool  running;
     bool  finished;
+
+    // Копия исходных данных — для кнопки «Сброс»
+    Node* savedHead;
+    int   savedSize;
+    int   savedMaxValue;
     int   speedMs; };
 
 // Состояние объявляем глобальным
@@ -114,6 +119,19 @@ void buildListFromArray(Node** head, int *mas, int size) {
             tail->next = n;       // цепляем к хвосту
         tail = n; } }
 
+// Полная копия списка (независимые узлы, те же значения)
+Node* copyList(Node* src) {
+    Node* dst  = nullptr;
+    Node* tail = nullptr;
+    for (Node* p = src; p; p = p->next) {
+        Node* n = createNode(p->value);
+        if (!dst)
+            dst = n;
+        else
+            tail->next = n;
+        tail = n; }
+    return dst; }
+
 int findMax(Node* head) {
     if (!head)
         return 1;
@@ -121,6 +139,15 @@ int findMax(Node* head) {
     for (Node* p = head->next; p; p = p->next)
         if (p->value > m) m = p->value;
     return m; }
+
+// Вернуть исходные данные (копию, сделанную при последней генерации)
+void restoreSavedData() {
+    if (!g.savedHead)
+        return;
+    clearList(&g.head);
+    g.head     = copyList(g.savedHead);
+    g.size     = g.savedSize;
+    g.maxValue = g.savedMaxValue; }
 
 // ============================================================================
 //     Генерация данных. Тут используем вашу функцию по генерации данных
@@ -132,9 +159,11 @@ int* createArray(int size, int minVal, int maxVal, int type) {
     for (int i = 0; i < size; ++i)
         mas[i] = (int)QRandomGenerator::global()->bounded(minVal, maxVal + 1);
     if (type == 1) {
+
         // Обратный порядок: сортируем по убыванию
         std::sort(mas, mas + size, std::greater<int>()); }
     else if (type == 2) {
+
         // Почти отсортированный: сортируем по возрастанию,
         // затем путаем местами небольшое число пар
         std::sort(mas, mas + size);
@@ -143,6 +172,7 @@ int* createArray(int size, int minVal, int maxVal, int type) {
             int b = (int)QRandomGenerator::global()->bounded(size);
             std::swap(mas[a], mas[b]); } }
     else if (type == 3) {
+
         // Мало уникальных: значения из узкого диапазона
         int uniq = std::max(3, size / 4);
         for (int i = 0; i < size; ++i)
@@ -158,6 +188,13 @@ void generateNewData() {
     delete[] arr;                             // список хранит свои копии значений
     g.size     = SIZE;
     g.maxValue = findMax(g.head);
+
+    // Сохраняем копию исходных данных для «Сброса»
+    clearList(&g.savedHead);
+    g.savedHead     = copyList(g.head);
+    g.savedSize     = SIZE;
+    g.savedMaxValue = g.maxValue;
+
     if (g.maxValue < 1)
         g.maxValue = 1; }
 
@@ -180,8 +217,7 @@ void resetAlgorithmState() {
     g.swaps        = 0;
 
     g.running      = false;
-    g.finished     = false;
-}
+    g.finished     = false; }
 
 // ============================================================================
 //                ПОШАГОВЫЕ АЛГОРИТМЫ С ФАЗАМИ ВИЗУАЛИЗАЦИИ
@@ -465,7 +501,7 @@ public:
         updateStats();
         canvas->update(); }
 
-    ~MainWindow() { clearList(&(g.head)); }
+    ~MainWindow() { clearList(&(g.head)); clearList(&(g.savedHead)); }
 
 private slots:
     void onTimer() {
@@ -518,7 +554,7 @@ private slots:
 
     void onReset() {
         timer->stop();
-        generateNewData();
+        restoreSavedData();
         resetAlgorithmState();
         updateStats();
         canvas->update();
