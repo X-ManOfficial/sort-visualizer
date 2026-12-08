@@ -1,7 +1,8 @@
-TEMPLATE = app
-CONFIG += console c++17
-CONFIG -= app_bundle
-CONFIG -= qt
+QT       += core gui widgets
+CONFIG   += c++11
+CONFIG   -= app_bundle
 
-SOURCES += \
-        main.cpp
+TARGET = SortVisualizerQt
+TEMPLATE = app
+
+SOURCES += main.cpp
