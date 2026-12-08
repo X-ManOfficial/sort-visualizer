@@ -89,7 +89,7 @@ class MainWindow : public QWidget {
 public:
     // создание окна и интерфейса
     MainWindow(QWidget *parent = nullptr) : QWidget(parent) {
-        setWindowTitle("Визуализация сортировок — наглядные индексы (Qt 5.15)");
+        setWindowTitle("Визуализация сортировок — наглядные индексы (Qt 6)");
         resize(960, 660);
 
         comboAlgo = new QComboBox;
