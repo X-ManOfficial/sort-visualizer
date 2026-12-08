@@ -139,20 +139,47 @@ int findMax(Node* head)
 // ============================================================
 
 //int * crateArray(int size, int minVal, int maxVal, int type)
+int* createArray(int size, int minVal, int maxVal, int type)
+{
+    int* mas = new int[size];
+    for (int i = 0; i < size; ++i)
+        mas[i] = (int)QRandomGenerator::global()->bounded(minVal, maxVal + 1);
 
-
+    if (type == 1) {
+        // Обратный порядок: сортируем по убыванию
+        std::sort(mas, mas + size, std::greater<int>());
+    }
+    else if (type == 2) {
+        // Почти отсортированный: сортируем по возрастанию,
+        // затем путаем местами небольшое число пар
+        std::sort(mas, mas + size);
+        for (int k = 0; k < size / 10 + 1; ++k) {
+            int a = (int)QRandomGenerator::global()->bounded(size);
+            int b = (int)QRandomGenerator::global()->bounded(size);
+            std::swap(mas[a], mas[b]);
+        }
+    }
+    else if (type == 3) {
+        // Мало уникальных: значения из узкого диапазона
+        int uniq = std::max(3, size / 4);
+        for (int i = 0; i < size; ++i)
+            mas[i] = minVal + (int)QRandomGenerator::global()->bounded(uniq);
+    }
+    return mas;
+}
 
 //!!!!Нужно сгенерировать данные , что бы увидеть результат!!!
 void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    //int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    //createListFromArray(g.head, arr)
-    //Инициализация состояния g
-    //    g.size     = SIZE;
-    //    g.maxValue = findMax(g.head);
-    //    if (g.maxValue < 1) g.maxValue = 1;
+    int* arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+    buildListFromArray(&g.head, arr, SIZE);   // именно &g.head, не g.head
+    delete[] arr;                             // список хранит свои копии значений
+    g.size     = SIZE;
+    g.maxValue = findMax(g.head);
+    if (g.maxValue < 1)
+        g.maxValue = 1;
 }
 
 // ============================================================
