@@ -92,20 +92,38 @@ Node* createNode(int value)
     return n;
 }
 
-// Подумайте, почему тут двойной указатель. Напришите ответ в комментариях кода
+// Почему двойной указатель: функция должна обнулить САМ указатель head
+// у вызывающего, а не свою локальную копию. Если бы параметром был Node* head,
+// внутри мы освободили бы узлы, но снаружи head остался бы висячим указателем.
+// Node** даёт доступ к самой переменной вызывающего: *head = nullptr.
 void clearList(Node** head)
 {
-    //Реализовать самостоятельно
-
-
+    Node* p = *head;
+    while (p) {
+        Node* next = p->next;
+        delete p;
+        p = next;
+    }
+    *head = nullptr;
 }
 
-//Создание списка из массива
+// Создание списка из массива: узлы добавляются в конец,
+// поэтому держим указатель на хвост и не пробегаем список заново.
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    //????????????????????
+    clearList(head);              // старое содержимое освобождаем
+    if (size <= 0)
+        return;
+    Node* tail = nullptr;
+    for (int i = 0; i < size; ++i) {
+        Node* n = createNode(mas[i]);
+        if (!*head)
+            *head = n;            // первый узел становится головой
+        else
+            tail->next = n;       // цепляем к хвосту
+        tail = n;
+    }
 }
-
 
 int findMax(Node* head)
 {
